@@ -1,4 +1,9 @@
-import type { USER_ROLE, USER_STATUS } from "@/lib/enum";
+import type {
+  FeedbackDeveloperStatus,
+  FeedbackStatus,
+  USER_ROLE,
+  USER_STATUS,
+} from "@/lib/enum";
 
 export interface LoginValues {
   email: string;
@@ -85,7 +90,8 @@ export interface UserRequest {
 export interface PAGINATION_REQUEST {
   page: string | number;
   limit: string | number;
-  search:string
+  search: string;
+  role: USER_ROLE;
 }
 
 export interface UserListItem {
@@ -119,5 +125,140 @@ export interface UserListResponse {
   statusCode: number;
   message: string;
   data: UserListItem[];
+  meta: PaginationMeta;
+}
+
+export interface UserProfile {
+  badgeNumber: string | null;
+  station: string | null;
+  rank: string | null;
+  department: string | null;
+  district: string | null;
+  deletedAt: string | null;
+  identityId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface UserDetails extends UserListItem {
+  userProfile?: UserProfile | null;
+}
+
+export interface UserDetailsResponse {
+  success: boolean;
+  statusCode: number;
+  message: string;
+  data: UserDetails;
+}
+
+export interface FeedbackFile {
+  url: string;
+  type: string;
+}
+
+export interface FeedbackUser {
+  email: string | null;
+  phone: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  role: USER_ROLE;
+  identityId: string;
+}
+
+export interface FeedbackItem {
+  title: string;
+  message: string;
+  files: FeedbackFile[];
+  email: string | null;
+  phone: string | null;
+  status: FeedbackStatus;
+  developerStatus: FeedbackDeveloperStatus | null;
+  deletedAt: string | null;
+  identityId: string;
+  createdAt: string;
+  updatedAt: string;
+  user: FeedbackUser | null;
+}
+
+export interface FeedbackListResponse {
+  success: boolean;
+  statusCode: number;
+  message: string;
+  data: FeedbackItem[];
+  meta: PaginationMeta;
+}
+
+export interface FeedbackDetailsResponse {
+  success: boolean;
+  statusCode: number;
+  message: string;
+  data: FeedbackItem;
+}
+
+export interface UpdateFeedbackStatusUser {
+  _id: string;
+  email: string | null;
+  phone: string | null;
+  firstName: string | null;
+  lastName: string | null;
+  role: USER_ROLE;
+  id: string;
+}
+
+export interface UpdateFeedbackStatusData {
+  _id: string;
+  userId: string;
+  user: UpdateFeedbackStatusUser | null;
+  title: string;
+  message: string;
+  files: FeedbackFile[];
+  email: string | null;
+  phone: string | null;
+  status: FeedbackStatus;
+  developerStatus: FeedbackDeveloperStatus | null;
+  developerRemarks: string | null;
+  adminRemarks: string | null;
+  deletedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  __v: number;
+  id: string;
+}
+
+export interface UpdateFeedbackStatusResponse {
+  success: boolean;
+  statusCode: number;
+  message: string;
+  data: UpdateFeedbackStatusData;
+}
+
+export interface CreateFeedbackCommentRequest {
+  message: string;
+  files?: File[];
+}
+
+export interface CreateFeedbackCommentResponse {
+  success: boolean;
+  statusCode: number;
+  message: string;
+  data?: unknown;
+}
+
+export interface FeedbackCommentItem {
+  messageOrder: number;
+  message: string;
+  files: FeedbackFile[];
+  deletedAt: string | null;
+  identityId: string;
+  createdAt: string;
+  updatedAt: string;
+  sender: FeedbackUser | null;
+}
+
+export interface FeedbackCommentsResponse {
+  success: boolean;
+  statusCode: number;
+  message: string;
+  data: FeedbackCommentItem[];
   meta: PaginationMeta;
 }

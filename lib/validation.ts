@@ -83,3 +83,16 @@ export const addUserValidationSchema = yup.object({
       return false;
     }),
 });
+
+export const feedbackCommentValidationSchema = yup.object({
+  message: yup
+    .string()
+    .trim()
+    .min(2, "Message must be at least 2 characters")
+    .required("Message is required"),
+  files: yup
+    .array()
+    .of(yup.mixed<File>().required())
+    .max(5, "You can upload up to 5 files")
+    .optional(),
+});

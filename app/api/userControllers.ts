@@ -1,4 +1,9 @@
-import type { PAGINATION_REQUEST, UserRequest } from "@/lib/types";
+import {
+  UserDetailsResponse,
+  type PAGINATION_REQUEST,
+  type UserListResponse,
+  type UserRequest,
+} from "@/lib/types";
 import { userSecuredAPI } from "./config";
 import { endPoints } from "./endPoints";
 
@@ -13,7 +18,7 @@ export const userControllers = {
   register: async (body: FormData | UserRequest) => {
     try {
       const result = await userSecuredAPI.post<RegisterUserResponse>(
-        endPoints.users.register,
+        endPoints.users.register(),
         body,
       );
       return result;
@@ -23,9 +28,22 @@ export const userControllers = {
   },
   userList: async (body: PAGINATION_REQUEST) => {
     try {
-      const result = await userSecuredAPI.get(endPoints.users.getUserList, {
-        params: body,
-      });
+      const result = await userSecuredAPI.get<UserListResponse>(
+        endPoints.users.getUserList(),
+        {
+          params: body,
+        },
+      );
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  },
+  getUserProfile: async (id: string) => {
+    try {
+      const result = await userSecuredAPI.get<UserDetailsResponse>(
+        endPoints.users.getUserProfile(id),
+      );
       return result;
     } catch (error) {
       throw error;

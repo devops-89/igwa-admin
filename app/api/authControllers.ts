@@ -6,7 +6,7 @@ export const authControllers = {
   login: async (body: LoginRequest) => {
     try {
       const result = await authAPI.post<LoginResponse>(
-        endPoints.auth.login,
+        endPoints.auth.login(),
         body,
       );
       return result;

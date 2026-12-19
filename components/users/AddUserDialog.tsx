@@ -8,17 +8,13 @@ import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
-import Dialog from "@mui/material/Dialog";
-import DialogActions from "@mui/material/DialogActions";
-import DialogContent from "@mui/material/DialogContent";
-import DialogTitle from "@mui/material/DialogTitle";
+import Divider from "@mui/material/Divider";
 import FormHelperText from "@mui/material/FormHelperText";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
 import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
-import CloseIcon from "@mui/icons-material/Close";
 import CloudUploadOutlinedIcon from "@mui/icons-material/CloudUploadOutlined";
 import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import PersonAddOutlinedIcon from "@mui/icons-material/PersonAddOutlined";
@@ -30,13 +26,11 @@ import {
   ALLOWED_USER_ROLES,
   addUserValidationSchema,
 } from "@/lib/validation";
+import { useModal } from "@/store/useModal";
 
 const MAX_IMAGE_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 
 interface AddUserDialogProps {
-  open: boolean;
-  loading?: boolean;
-  onClose: () => void;
   onAddUser: (values: UserRequest) => Promise<boolean>;
 }
 
@@ -48,12 +42,8 @@ function formatRoleLabel(role: string): string {
     .join(" ");
 }
 
-export default function AddUserDialog({
-  open,
-  loading = false,
-  onClose,
-  onAddUser,
-}: AddUserDialogProps) {
+export default function AddUserDialog({ onAddUser }: AddUserDialogProps) {
+  const hideModal = useModal((state) => state.hideModal);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
   const [telValue, setTelValue] = React.useState("+91");
   const [showPassword, setShowPassword] = React.useState(false);
@@ -116,7 +106,7 @@ export default function AddUserDialog({
       if (ok) {
         helpers.resetForm();
         resetLocalState();
-        onClose();
+        hideModal();
       }
     },
   });
@@ -152,10 +142,10 @@ export default function AddUserDialog({
   };
 
   const handleDialogClose = () => {
-    if (loading) return;
+    if (formik.isSubmitting) return;
     formik.resetForm();
     resetLocalState();
-    onClose();
+    hideModal();
   };
 
   const imageErrorMessage =
@@ -163,55 +153,35 @@ export default function AddUserDialog({
     (formik.touched.profileImage ? formik.errors.profileImage : undefined);
 
   return (
-    <Dialog
-      open={open}
-      onClose={handleDialogClose}
-      fullWidth
-      maxWidth="sm"
-      slotProps={{
-        paper: {
-          sx: { borderRadius: 3 },
-        },
-      }}
-    >
-      <DialogTitle sx={{ pb: 1 }}>
-        <Stack
-          direction="row"
-          sx={{ alignItems: "center", justifyContent: "space-between" }}
+    <Box>
+      <Stack
+        direction="row"
+        spacing={1.25}
+        sx={{ alignItems: "center", pb: 2, pr: 4 }}
+      >
+        <Box
+          sx={{
+            width: 34,
+            height: 34,
+            borderRadius: 1.5,
+            bgcolor: "#eff6ff",
+            color: "primary.main",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
         >
-          <Stack direction="row" spacing={1.25} sx={{ alignItems: "center" }}>
-            <Box
-              sx={{
-                width: 32,
-                height: 32,
-                borderRadius: 1.5,
-                bgcolor: "#eff6ff",
-                color: "primary.main",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <PersonAddOutlinedIcon fontSize="small" />
-            </Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-              Add New User
-            </Typography>
-          </Stack>
-          <IconButton
-            aria-label="Close dialog"
-            onClick={handleDialogClose}
-            disabled={loading}
-            size="small"
-          >
-            <CloseIcon fontSize="small" />
-          </IconButton>
-        </Stack>
-      </DialogTitle>
+          <PersonAddOutlinedIcon fontSize="small" />
+        </Box>
+        <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+          Add New User
+        </Typography>
+      </Stack>
+
+      <Divider sx={{ mb: 2.5 }} />
 
       <Box component="form" noValidate onSubmit={formik.handleSubmit}>
-        <DialogContent dividers>
-          <Stack spacing={2.25}>
+        <Stack spacing={2.25}>
             <Box
               sx={{
                 display: "grid",
@@ -541,13 +511,14 @@ export default function AddUserDialog({
                 </FormHelperText>
               )}
             </Box>
-          </Stack>
-        </DialogContent>
+        </Stack>
 
-        <DialogActions sx={{ px: 3, py: 2 }}>
+        <Divider sx={{ mt: 3, mb: 2 }} />
+
+        <Stack direction="row" spacing={1.25} sx={{ justifyContent: "flex-end" }}>
           <Button
             onClick={handleDialogClose}
-            disabled={loading}
+            disabled={formik.isSubmitting}
             color="inherit"
             sx={{ color: "text.secondary" }}
           >
@@ -556,15 +527,17 @@ export default function AddUserDialog({
           <Button
             type="submit"
             variant="contained"
-            disabled={loading}
+            disabled={formik.isSubmitting}
             startIcon={
-              loading ? <CircularProgress size={16} color="inherit" /> : null
+              formik.isSubmitting ? (
+                <CircularProgress size={16} color="inherit" />
+              ) : null
             }
           >
-            {loading ? "Adding..." : "Add User"}
+            {formik.isSubmitting ? "Adding..." : "Add User"}
           </Button>
-        </DialogActions>
+        </Stack>
       </Box>
-    </Dialog>
+    </Box>
   );
 }
