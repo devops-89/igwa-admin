@@ -26,6 +26,7 @@ export default function UsersPageView() {
 
   const [page, setPage] = React.useState(1);
   const [limit, setLimit] = React.useState(10);
+  const [role, setRole] = React.useState<USER_ROLE | "">("");
   const combinedSearch = localSearch || searchQuery;
   const [debouncedSearch, setDebouncedSearch] = React.useState(combinedSearch);
 
@@ -42,9 +43,9 @@ export default function UsersPageView() {
       page,
       limit,
       search: debouncedSearch,
-      role: USER_ROLE.INVESTIGATING_OFFICER
+      role: role as USER_ROLE,
     });
-  }, [fetchUsers, page, limit, debouncedSearch]);
+  }, [fetchUsers, page, limit, debouncedSearch, role]);
 
   React.useEffect(() => {
     loadUsers();
@@ -134,6 +135,11 @@ export default function UsersPageView() {
         limit={limit}
         search={localSearch}
         onSearchChange={setLocalSearch}
+        role={role}
+        onRoleChange={(newRole) => {
+          setRole(newRole);
+          setPage(1);
+        }}
         onPageChange={setPage}
         onLimitChange={(newLimit) => {
           setLimit(newLimit);

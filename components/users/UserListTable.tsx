@@ -8,7 +8,9 @@ import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
 import InputAdornment from "@mui/material/InputAdornment";
+import MenuItem from "@mui/material/MenuItem";
 import Paper from "@mui/material/Paper";
+import Select from "@mui/material/Select";
 import Stack from "@mui/material/Stack";
 import TablePagination from "@mui/material/TablePagination";
 import TextField from "@mui/material/TextField";
@@ -17,7 +19,7 @@ import GroupAddOutlinedIcon from "@mui/icons-material/GroupAddOutlined";
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
-import { USER_STATUS } from "@/lib/enum";
+import { USER_ROLE, USER_STATUS } from "@/lib/enum";
 import type { PaginationMeta, UserListItem } from "@/lib/types";
 
 interface UserListTableProps {
@@ -29,6 +31,8 @@ interface UserListTableProps {
   limit: number;
   search: string;
   onSearchChange: (value: string) => void;
+  role: USER_ROLE | "";
+  onRoleChange: (value: USER_ROLE | "") => void;
   onPageChange: (newPage: number) => void;
   onLimitChange: (newLimit: number) => void;
   onRetry: () => void;
@@ -101,6 +105,8 @@ export default function UserListTable({
   limit,
   search,
   onSearchChange,
+  role,
+  onRoleChange,
   onPageChange,
   onLimitChange,
   onRetry,
@@ -214,6 +220,28 @@ export default function UserListTable({
               },
             }}
           />
+          <Select
+            size="small"
+            displayEmpty
+            value={role}
+            onChange={(e) => onRoleChange(e.target.value as USER_ROLE | "")}
+            sx={{
+              minWidth: 140,
+              height: 32,
+              borderRadius: 2,
+              fontSize: "0.78rem",
+              fontWeight: 500,
+              bgcolor: "background.paper",
+            }}
+          >
+            <MenuItem value="">All Roles</MenuItem>
+            {Object.values(USER_ROLE).map((roleOption) => (
+              <MenuItem key={roleOption} value={roleOption}>
+                {formatEnumLabel(roleOption)}
+              </MenuItem>
+            ))}
+          </Select>
+
           <Button
             variant="outlined"
             size="small"

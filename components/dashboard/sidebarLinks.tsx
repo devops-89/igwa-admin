@@ -36,16 +36,6 @@ export const MAIN_ITEMS: NavItem[] = [
     label: "Users",
     icon: <PeopleOutlinedIcon fontSize="small" />,
   },
-  {
-    href: "/dashboard/activity",
-    label: "Activity",
-    icon: <ShowChartOutlinedIcon fontSize="small" />,
-  },
-  {
-    href: "/dashboard/calendar",
-    label: "Calendar",
-    icon: <CalendarTodayOutlinedIcon fontSize="small" />,
-  },
 ];
 
 export const OPERATIONS_ITEMS: NavItem[] = [
