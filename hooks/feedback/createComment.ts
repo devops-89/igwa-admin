@@ -8,6 +8,10 @@ function buildCommentFormData(body: CreateFeedbackCommentRequest): FormData {
   const formData = new FormData();
   formData.append("message", body.message);
 
+  if (body.parentCommentIdentityId) {
+    formData.append("parentCommentIdentityId", body.parentCommentIdentityId);
+  }
+
   if (body.files && body.files.length > 0) {
     body.files.forEach((file) => {
       formData.append("files", file);

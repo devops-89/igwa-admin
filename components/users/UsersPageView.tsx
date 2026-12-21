@@ -19,21 +19,23 @@ import UserListTable from "./UserListTable";
 
 export default function UsersPageView() {
   const { searchQuery } = useDashboardSearch();
+  const [localSearch, setLocalSearch] = React.useState("");
   const showModal = useModal((state) => state.showModal);
   const { registerUser } = useRegisterUser();
   const { users, meta, loading, error, fetchUsers } = useUserList();
 
   const [page, setPage] = React.useState(1);
   const [limit, setLimit] = React.useState(10);
-  const [debouncedSearch, setDebouncedSearch] = React.useState(searchQuery);
+  const combinedSearch = localSearch || searchQuery;
+  const [debouncedSearch, setDebouncedSearch] = React.useState(combinedSearch);
 
   React.useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedSearch(searchQuery.trim());
+      setDebouncedSearch(combinedSearch.trim());
       setPage(1);
     }, 300);
     return () => clearTimeout(timer);
-  }, [searchQuery]);
+  }, [combinedSearch]);
 
   const loadUsers = React.useCallback(() => {
     void fetchUsers({
@@ -130,6 +132,8 @@ export default function UsersPageView() {
         error={error}
         page={page}
         limit={limit}
+        search={localSearch}
+        onSearchChange={setLocalSearch}
         onPageChange={setPage}
         onLimitChange={(newLimit) => {
           setLimit(newLimit);

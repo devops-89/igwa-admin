@@ -56,10 +56,13 @@ export const feedbackControllers = {
       throw error;
     }
   },
-  getFeedbackComments: async (id: string) => {
+  getFeedbackComments: async (
+    id: string,
+    parentCommentIdentityId?: string,
+  ) => {
     try {
       const result = await userSecuredAPI.get<FeedbackCommentsResponse>(
-        endPoints.feedback.getFeedbackComments(id),
+        endPoints.feedback.getFeedbackComments(id, parentCommentIdentityId),
       );
       return result;
     } catch (error) {

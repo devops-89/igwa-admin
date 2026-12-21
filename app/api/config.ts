@@ -20,6 +20,7 @@ const createSecuredApi = (baseURL: string) => {
 };
 
 const authAPI = createPublicApi(serverConstants.authAPIUrl);
-const userSecuredAPI=createSecuredApi(serverConstants.userAPIUrl)
+const userSecuredAPI=createSecuredApi(serverConstants.userAPIUrl);
+const userChatSecuredAPI=createSecuredApi(serverConstants.chatPythonUrl)
 
-export { authAPI,userSecuredAPI };
+export { authAPI,userSecuredAPI,userChatSecuredAPI };

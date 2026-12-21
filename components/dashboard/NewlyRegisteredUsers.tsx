@@ -8,10 +8,64 @@ import Chip from "@mui/material/Chip";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
+import CircularProgress from "@mui/material/CircularProgress";
 import GroupAddOutlinedIcon from "@mui/icons-material/GroupAddOutlined";
 import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
-import { NEWLY_REGISTERED_USERS } from "@/lib/dashboardData";
-import type { RegisteredUser, UserVerificationStatus } from "@/lib/types";
+import { useUserList } from "@/hooks/users/getUsers";
+import type { USER_ROLE } from "@/lib/enum";
+import type {
+  RegisteredUser,
+  UserListItem,
+  UserVerificationStatus,
+} from "@/lib/types";
+
+const AVATAR_COLORS = [
+  "#2563eb",
+  "#0d9488",
+  "#d97706",
+  "#ea580c",
+  "#db2777",
+  "#4f46e5",
+  "#059669",
+  "#7c3aed",
+];
+
+function mapUserToRegisteredUser(
+  user: UserListItem,
+  index: number,
+): RegisteredUser {
+  const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+  const name = fullName || user.username || user.email || "Unknown User";
+  const initials = name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part.charAt(0).toUpperCase())
+    .join("");
+  const status: UserVerificationStatus =
+    user.status === "ACTIVE" ? "Verified" : "Pending";
+  const registeredAt = user.createdAt
+    ? new Date(user.createdAt).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })
+    : "—";
+
+  return {
+    id: user.identityId || String(index),
+    name,
+    email: user.email || "",
+    phone: user.phone ?? undefined,
+    role: user.role,
+    plan: "Starter",
+    status,
+    tokensUsed: 0,
+    registeredAt,
+    initials: initials || "U",
+    avatarColor: AVATAR_COLORS[index % AVATAR_COLORS.length],
+    profileImage: user.profileImage ?? undefined,
+  };
+}
 
 interface NewlyRegisteredUsersProps {
   searchQuery: string;
@@ -23,10 +77,23 @@ type StatusFilter = "All" | UserVerificationStatus;
 
 export default function NewlyRegisteredUsers({
   searchQuery,
-  users = NEWLY_REGISTERED_USERS,
+  users: usersProp,
   maxItems = 10,
 }: NewlyRegisteredUsersProps) {
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("All");
+  const { users: apiUsers, loading, fetchUsers } = useUserList();
+
+  React.useEffect(() => {
+    if (!usersProp) {
+      void fetchUsers({ page: 1, limit: maxItems, search: "", role: "" as USER_ROLE });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [maxItems, Boolean(usersProp)]);
+
+  const users = React.useMemo(() => {
+    if (usersProp) return usersProp;
+    return apiUsers.map(mapUserToRegisteredUser);
+  }, [usersProp, apiUsers]);
 
   const cycleFilter = () => {
     setStatusFilter((prev) => {
@@ -171,7 +238,18 @@ export default function NewlyRegisteredUsers({
             </Typography>
           </Box>
 
-          {visibleUsers.length === 0 ? (
+          {loading && !usersProp ? (
+            <Stack
+              direction="row"
+              spacing={1.25}
+              sx={{ py: 4, justifyContent: "center", alignItems: "center" }}
+            >
+              <CircularProgress size={20} />
+              <Typography variant="body2" color="text.secondary">
+                Loading newly registered users...
+              </Typography>
+            </Stack>
+          ) : visibleUsers.length === 0 ? (
             <Box sx={{ py: 4, textAlign: "center" }}>
               <Typography variant="body2" color="text.secondary">
                 No matching newly registered users.

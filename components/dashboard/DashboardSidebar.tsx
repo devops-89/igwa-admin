@@ -17,7 +17,6 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import {
   MAIN_ITEMS,
   OPERATIONS_ITEMS,
-  SYSTEM_ITEMS,
   type NavItem,
 } from "./sidebarLinks";
 
@@ -162,79 +161,6 @@ function SidebarContent({
       <Box sx={{ flex: 1, overflowY: "auto" }}>
         {renderSection("MAIN", MAIN_ITEMS)}
         {renderSection("OPERATIONS", OPERATIONS_ITEMS)}
-
-        <Box>
-          <Typography
-            variant="caption"
-            sx={{
-              px: 1.5,
-              pb: 0.75,
-              display: "block",
-              fontWeight: 600,
-              letterSpacing: "0.06em",
-              color: "text.secondary",
-              fontSize: "0.7rem",
-            }}
-          >
-            SYSTEMS
-          </Typography>
-          <List
-            disablePadding
-            sx={{ display: "flex", flexDirection: "column", gap: 0.25 }}
-          >
-            {SYSTEM_ITEMS.map((item) => {
-              const selected = pathname === item.href;
-              return (
-                <ListItemButton
-                  key={item.href}
-                  component={Link}
-                  href={item.href}
-                  selected={selected}
-                  onClick={onNavigate}
-                  sx={{
-                    borderRadius: 2,
-                    px: 1.5,
-                    py: 0.85,
-                    color: selected ? "text.primary" : "text.secondary",
-                    "&.Mui-selected": {
-                      bgcolor: "#f1f5f9",
-                      color: "text.primary",
-                      "&:hover": { bgcolor: "#e2e8f0" },
-                    },
-                  }}
-                >
-                  <ListItemIcon sx={{ minWidth: 32 }}>
-                    <Box
-                      sx={{
-                        width: 20,
-                        height: 20,
-                        borderRadius: 1,
-                        bgcolor: item.color,
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      {item.icon}
-                    </Box>
-                  </ListItemIcon>
-                  <ListItemText
-                    primary={item.label}
-                    slotProps={{
-                      primary: {
-                        noWrap: true,
-                        sx: {
-                          fontSize: "0.85rem",
-                          fontWeight: selected ? 600 : 500,
-                        },
-                      },
-                    }}
-                  />
-                </ListItemButton>
-              );
-            })}
-          </List>
-        </Box>
       </Box>
     </Box>
   );

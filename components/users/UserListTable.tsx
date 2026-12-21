@@ -7,12 +7,15 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import CircularProgress from "@mui/material/CircularProgress";
+import InputAdornment from "@mui/material/InputAdornment";
 import Paper from "@mui/material/Paper";
 import Stack from "@mui/material/Stack";
 import TablePagination from "@mui/material/TablePagination";
+import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import GroupAddOutlinedIcon from "@mui/icons-material/GroupAddOutlined";
 import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
+import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 import { USER_STATUS } from "@/lib/enum";
 import type { PaginationMeta, UserListItem } from "@/lib/types";
@@ -24,6 +27,8 @@ interface UserListTableProps {
   error: string | null;
   page: number;
   limit: number;
+  search: string;
+  onSearchChange: (value: string) => void;
   onPageChange: (newPage: number) => void;
   onLimitChange: (newLimit: number) => void;
   onRetry: () => void;
@@ -94,6 +99,8 @@ export default function UserListTable({
   error,
   page,
   limit,
+  search,
+  onSearchChange,
   onPageChange,
   onLimitChange,
   onRetry,
@@ -177,7 +184,36 @@ export default function UserListTable({
           />
         </Stack>
 
-        <Stack direction="row" spacing={1}>
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{ alignItems: "center", flexWrap: "wrap", gap: 1 }}
+        >
+          <TextField
+            size="small"
+            placeholder="Search users..."
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            slotProps={{
+              input: {
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <SearchOutlinedIcon
+                      sx={{ fontSize: 16, color: "text.secondary" }}
+                    />
+                  </InputAdornment>
+                ),
+              },
+            }}
+            sx={{
+              width: { xs: "100%", sm: 220 },
+              "& .MuiOutlinedInput-root": {
+                borderRadius: 2,
+                fontSize: "0.8rem",
+                height: 32,
+              },
+            }}
+          />
           <Button
             variant="outlined"
             size="small"

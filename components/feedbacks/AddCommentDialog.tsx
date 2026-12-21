@@ -24,6 +24,12 @@ const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 interface AddCommentDialogProps {
   onSubmitComment: (values: CreateFeedbackCommentRequest) => Promise<boolean>;
+  replyTo?: {
+    identityId: string;
+    messageOrder: number;
+    senderName: string;
+    message?: string;
+  };
 }
 
 function formatFileSize(bytes: number): string {
@@ -34,6 +40,7 @@ function formatFileSize(bytes: number): string {
 
 export default function AddCommentDialog({
   onSubmitComment,
+  replyTo,
 }: AddCommentDialogProps) {
   const hideModal = useModal((state) => state.hideModal);
   const fileInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -58,6 +65,9 @@ export default function AddCommentDialog({
       const ok = await onSubmitComment({
         message: values.message.trim(),
         files: values.files ?? [],
+        ...(replyTo?.identityId
+          ? { parentCommentIdentityId: replyTo.identityId }
+          : {}),
       });
       if (ok) {
         helpers.resetForm();
@@ -148,11 +158,46 @@ export default function AddCommentDialog({
           <AddCommentOutlinedIcon fontSize="small" />
         </Box>
         <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-          Add Comment
+          {replyTo ? `Reply to #${replyTo.messageOrder}` : "Add Comment"}
         </Typography>
       </Stack>
 
       <Divider sx={{ mb: 2.5 }} />
+
+      {replyTo && (
+        <Box
+          sx={{
+            mb: 2,
+            p: 1.5,
+            borderRadius: 2,
+            bgcolor: "#f8fafc",
+            borderLeft: "3px solid",
+            borderColor: "primary.main",
+          }}
+        >
+          <Typography
+            variant="caption"
+            sx={{ fontWeight: 600, color: "text.primary", display: "block" }}
+          >
+            Replying to {replyTo.senderName} (#{replyTo.messageOrder})
+          </Typography>
+          {replyTo.message && (
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{
+                display: "-webkit-box",
+                WebkitLineClamp: 2,
+                WebkitBoxOrient: "vertical",
+                overflow: "hidden",
+                mt: 0.25,
+              }}
+            >
+              {replyTo.message}
+            </Typography>
+          )}
+        </Box>
+      )}
 
       <Box component="form" noValidate onSubmit={formik.handleSubmit}>
         <Stack spacing={2.25}>

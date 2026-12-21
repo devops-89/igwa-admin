@@ -1,10 +1,12 @@
 import {
+  ChatHistoryDetailsResponse,
+  UserChatHistoryResponse,
   UserDetailsResponse,
   type PAGINATION_REQUEST,
   type UserListResponse,
   type UserRequest,
 } from "@/lib/types";
-import { userSecuredAPI } from "./config";
+import { userChatSecuredAPI, userSecuredAPI } from "./config";
 import { endPoints } from "./endPoints";
 
 export interface RegisterUserResponse {
@@ -43,6 +45,30 @@ export const userControllers = {
     try {
       const result = await userSecuredAPI.get<UserDetailsResponse>(
         endPoints.users.getUserProfile(id),
+      );
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  },
+  getUserChatHistory: async (
+    userId: string,
+    cursor: string | number,
+    limit: number,
+  ) => {
+    try {
+      const result = await userChatSecuredAPI.get<UserChatHistoryResponse>(
+        endPoints.userChat.getChatList(userId, cursor, limit),
+      );
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  },
+  getChatDetails: async (userId: string, conversationId: string) => {
+    try {
+      let result = await userChatSecuredAPI.get<ChatHistoryDetailsResponse>(
+        endPoints.userChat.getChatDetails(userId, conversationId),
       );
       return result;
     } catch (error) {

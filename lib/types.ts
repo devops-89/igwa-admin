@@ -235,6 +235,7 @@ export interface UpdateFeedbackStatusResponse {
 export interface CreateFeedbackCommentRequest {
   message: string;
   files?: File[];
+  parentCommentIdentityId?: string;
 }
 
 export interface CreateFeedbackCommentResponse {
@@ -250,6 +251,9 @@ export interface FeedbackCommentItem {
   files: FeedbackFile[];
   deletedAt: string | null;
   identityId: string;
+  parentCommentIdentityId: string | null;
+  hasReplies: boolean;
+  replyCount: number;
   createdAt: string;
   updatedAt: string;
   sender: FeedbackUser | null;
@@ -261,4 +265,58 @@ export interface FeedbackCommentsResponse {
   message: string;
   data: FeedbackCommentItem[];
   meta: PaginationMeta;
+}
+
+export interface UserChatHistoryItem {
+  case_title: string;
+  complainant_name: string;
+  conversation_id: string;
+  chat_type: string;
+  title: string;
+  case_id: string;
+  fir_number: string;
+  latest_diary_url: string;
+  message_count: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UserChatHistoryResponse {
+  success: boolean;
+  status_code: number;
+  data: UserChatHistoryItem[];
+  next_cursor: string;
+  has_more: boolean;
+}
+
+export interface ChatHistoryTurn {
+  id: string;
+  action: string;
+  request: Record<string, unknown>;
+  response: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ChatHistoryDetailsData {
+  conversation_id: string;
+  chat_type: string;
+  title: string;
+  case_id: string;
+  fir_number: string;
+  latest_diary_url: string;
+  message_count: number;
+  created_at: string;
+  updated_at: string;
+  id: string;
+  diary_id: string;
+  case_data: Record<string, unknown>;
+  turns: ChatHistoryTurn[];
+}
+
+export interface ChatHistoryDetailsResponse {
+  success: boolean;
+  status_code: number;
+  data: ChatHistoryDetailsData;
+  next_cursor: string;
+  has_more: boolean;
 }
