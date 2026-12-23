@@ -246,187 +246,186 @@ export default function FeedbackDetailsView({
     isReply = false,
   ): React.ReactNode => {
     const senderName = getUserDisplayName(entry.sender);
+    const isAdminSender =
+      entry.sender?.role === "SUPER_ADMIN" || entry.sender?.role === "ADMIN";
+
     return (
-      <Box
-        key={entry.identityId}
-        sx={{
-          p: isReply ? 1.5 : 2,
-          borderRadius: isReply ? 2 : 2.5,
-          bgcolor: isReply ? "#ffffff" : "#f8fafc",
-          border: "1px solid",
-          borderColor: "divider",
-        }}
-      >
-        <Stack
-          direction={{ xs: "column", sm: "row" }}
-          spacing={isReply ? 1 : 1.5}
+      <Box key={entry.identityId}>
+        <Box
           sx={{
-            alignItems: { xs: "flex-start", sm: "center" },
-            justifyContent: "space-between",
-            mb: isReply ? 0.75 : 1.25,
+            p: isReply ? 1.5 : 2,
+            borderRadius: 2.5,
+            bgcolor: isReply ? "#f8fafc" : "#ffffff",
+            border: "1px solid",
+            borderColor: "divider",
           }}
         >
           <Stack
-            direction="row"
-            spacing={isReply ? 1 : 1.25}
-            sx={{ alignItems: "center", minWidth: 0 }}
+            direction={{ xs: "column", sm: "row" }}
+            spacing={isReply ? 1 : 1.5}
+            sx={{
+              alignItems: { xs: "flex-start", sm: "center" },
+              justifyContent: "space-between",
+              mb: isReply ? 0.75 : 1,
+            }}
           >
-            <Avatar
-              sx={{
-                width: isReply ? 24 : 32,
-                height: isReply ? 24 : 32,
-                bgcolor: "primary.main",
-                fontSize: isReply ? "0.65rem" : "0.75rem",
-                fontWeight: 700,
-              }}
+            <Stack
+              direction="row"
+              spacing={isReply ? 1 : 1.25}
+              sx={{ alignItems: "center", minWidth: 0 }}
             >
-              {getUserInitials(entry.sender)}
-            </Avatar>
-            <Box sx={{ minWidth: 0 }}>
-              <Stack
-                direction="row"
-                spacing={1}
-                sx={{ alignItems: "center", flexWrap: "wrap" }}
+              <Avatar
+                sx={{
+                  width: isReply ? 24 : 30,
+                  height: isReply ? 24 : 30,
+                  bgcolor: isAdminSender ? "primary.main" : "#475569",
+                  fontSize: isReply ? "0.65rem" : "0.75rem",
+                  fontWeight: 700,
+                }}
               >
-                {entry.sender?.identityId ? (
-                  <Typography
-                    component={Link}
-                    href={`/dashboard/users/${entry.sender.identityId}`}
-                    variant="body2"
-                    noWrap
-                    sx={{
-                      fontWeight: 600,
-                      "&:hover": { color: "primary.main" },
-                    }}
-                  >
-                    {senderName}
-                  </Typography>
-                ) : (
-                  <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
-                    {senderName}
-                  </Typography>
-                )}
-                {entry.sender?.role && (
-                  <Chip
-                    label={formatEnumLabel(entry.sender.role)}
-                    size="small"
-                    variant="outlined"
-                    sx={{
-                      height: isReply ? 18 : 20,
-                      fontSize: isReply ? "0.64rem" : "0.68rem",
-                      fontWeight: 600,
-                      borderColor: "divider",
-                      bgcolor: "#ffffff",
-                    }}
-                  />
-                )}
-              </Stack>
-              {!isReply && entry.sender?.email && (
-                <Typography
-                  variant="caption"
-                  color="text.secondary"
-                  sx={{ display: "block" }}
-                  noWrap
+                {getUserInitials(entry.sender)}
+              </Avatar>
+              <Box sx={{ minWidth: 0 }}>
+                <Stack
+                  direction="row"
+                  spacing={0.75}
+                  sx={{ alignItems: "center", flexWrap: "wrap" }}
                 >
-                  {entry.sender.email}
-                </Typography>
-              )}
-            </Box>
+                  {entry.sender?.identityId ? (
+                    <Typography
+                      component={Link}
+                      href={`/dashboard/users/${entry.sender.identityId}`}
+                      variant="body2"
+                      noWrap
+                      sx={{
+                        fontWeight: 600,
+                        "&:hover": { color: "primary.main" },
+                      }}
+                    >
+                      {senderName}
+                    </Typography>
+                  ) : (
+                    <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap>
+                      {senderName}
+                    </Typography>
+                  )}
+                  {entry.sender?.role && (
+                    <Chip
+                      label={formatEnumLabel(entry.sender.role)}
+                      size="small"
+                      variant="outlined"
+                      sx={{
+                        height: isReply ? 18 : 20,
+                        fontSize: isReply ? "0.64rem" : "0.68rem",
+                        fontWeight: 600,
+                        borderColor: "divider",
+                        bgcolor: "#ffffff",
+                      }}
+                    />
+                  )}
+                </Stack>
+              </Box>
+            </Stack>
+
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ fontSize: "0.7rem", whiteSpace: "nowrap" }}
+            >
+              #{entry.messageOrder} · {formatDateTime(entry.createdAt)}
+            </Typography>
           </Stack>
 
-          <Typography variant="caption" color="text.secondary">
-            #{entry.messageOrder} Â· {formatDateTime(entry.createdAt)}
+          <Typography variant="body2" sx={{ whiteSpace: "pre-line" }}>
+            {entry.message}
           </Typography>
-        </Stack>
 
-        <Typography variant="body2" sx={{ whiteSpace: "pre-line" }}>
-          {entry.message}
-        </Typography>
+          {entry.files && entry.files.length > 0 && (
+            <Stack
+              direction="row"
+              spacing={1}
+              sx={{ mt: isReply ? 1 : 1.25, flexWrap: "wrap", gap: 1 }}
+            >
+              {entry.files.map((file, fileIdx) => (
+                <FeedbackAttachmentThumbnail
+                  key={`${entry.identityId}-file-${fileIdx}`}
+                  file={file}
+                  index={fileIdx}
+                />
+              ))}
+            </Stack>
+          )}
 
-        {entry.files && entry.files.length > 0 && (
           <Stack
             direction="row"
             spacing={1}
-            sx={{ mt: isReply ? 1 : 1.5, flexWrap: "wrap", gap: 1 }}
+            sx={{ mt: 1, justifyContent: "flex-end" }}
           >
-            {entry.files.map((file, fileIdx) => (
-              <FeedbackAttachmentThumbnail
-                key={`${entry.identityId}-file-${fileIdx}`}
-                file={file}
-                index={fileIdx}
-              />
-            ))}
-          </Stack>
-        )}
-
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{ mt: isReply ? 1 : 1.25, justifyContent: "flex-end" }}
-        >
-          {entry.hasReplies && (
+            {entry.hasReplies && (
+              <Button
+                size="small"
+                variant="text"
+                onClick={() => handleToggleReplies(entry.identityId)}
+                sx={{
+                  color: "primary.main",
+                  fontSize: "0.75rem",
+                  fontWeight: 600,
+                  px: 1,
+                  py: 0.25,
+                  minHeight: 0,
+                  "&:hover": {
+                    bgcolor: "rgba(37, 99, 235, 0.08)",
+                  },
+                }}
+              >
+                {expandedReplies[entry.identityId]
+                  ? "Hide replies"
+                  : `View replies (${entry.replyCount})`}
+              </Button>
+            )}
             <Button
               size="small"
               variant="text"
-              onClick={() => handleToggleReplies(entry.identityId)}
+              startIcon={<ReplyOutlinedIcon fontSize="small" />}
+              onClick={() =>
+                showModal(
+                  <AddCommentDialog
+                    onSubmitComment={handleSubmitComment}
+                    replyTo={{
+                      identityId: entry.identityId,
+                      messageOrder: entry.messageOrder,
+                      senderName,
+                      message: entry.message,
+                    }}
+                  />,
+                )
+              }
               sx={{
-                color: "primary.main",
+                color: "text.secondary",
                 fontSize: "0.75rem",
                 fontWeight: 600,
                 px: 1,
                 py: 0.25,
                 minHeight: 0,
                 "&:hover": {
-                  bgcolor: "#eff6ff",
+                  color: "primary.main",
+                  bgcolor: "rgba(37, 99, 235, 0.08)",
                 },
               }}
             >
-              {expandedReplies[entry.identityId]
-                ? "Hide replies"
-                : `View replies (${entry.replyCount})`}
+              Reply
             </Button>
-          )}
-          <Button
-            size="small"
-            variant="text"
-            startIcon={<ReplyOutlinedIcon fontSize="small" />}
-            onClick={() =>
-              showModal(
-                <AddCommentDialog
-                  onSubmitComment={handleSubmitComment}
-                  replyTo={{
-                    identityId: entry.identityId,
-                    messageOrder: entry.messageOrder,
-                    senderName,
-                    message: entry.message,
-                  }}
-                />,
-              )
-            }
-            sx={{
-              color: "text.secondary",
-              fontSize: "0.75rem",
-              fontWeight: 600,
-              px: 1,
-              py: 0.25,
-              minHeight: 0,
-              "&:hover": {
-                color: "primary.main",
-                bgcolor: "#eff6ff",
-              },
-            }}
-          >
-            Reply
-          </Button>
-        </Stack>
+          </Stack>
+        </Box>
 
         {expandedReplies[entry.identityId] && (
           <Box
             sx={{
-              mt: 1.5,
+              mt: 1.25,
+              ml: 2,
               pl: 2,
               borderLeft: "2px solid",
-              borderColor: "divider",
+              borderColor: "#cbd5e1",
             }}
           >
             {repliesLoading[entry.identityId] ? (
@@ -441,7 +440,7 @@ export default function FeedbackDetailsView({
                 </Typography>
               </Stack>
             ) : (repliesByComment[entry.identityId]?.length ?? 0) > 0 ? (
-              <Stack spacing={1}>
+              <Stack spacing={1.25}>
                 {repliesByComment[entry.identityId].map((reply) =>
                   renderCommentCard(reply, true),
                 )}

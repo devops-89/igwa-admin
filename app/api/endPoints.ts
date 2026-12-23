@@ -6,6 +6,7 @@ export const endPoints = {
     register: () => "/register",
     getUserList: () => "/all",
     getUserProfile: (id: string) => `/profile/${id}`,
+    getMyDetails:()=>`/profile`
   },
   feedback: {
     getAllFeedbacks: () => "/feedback/all",

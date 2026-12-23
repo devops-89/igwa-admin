@@ -75,4 +75,12 @@ export const userControllers = {
       throw error;
     }
   },
+  getProfile: async () => {
+    try {
+      let result = await userSecuredAPI.get(endPoints.users.getMyDetails());
+      return result;
+    } catch (error) {
+      throw error;
+    }
+  },
 };
